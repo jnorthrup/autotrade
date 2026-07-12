@@ -687,7 +687,7 @@ class EngineValidationSuite {
     };
     
     // Generate deterministic test vectors
-    const deterministicSeed = 1734000000000; // Fixed timestamp
+    let deterministicSeed = 1734000000000; // Fixed timestamp
     Math.random = () => {
       const x = Math.sin(deterministicSeed++) * 10000;
       return x - Math.floor(x);

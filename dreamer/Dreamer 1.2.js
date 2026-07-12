@@ -965,8 +965,10 @@ class TradingEngine {
                     }
 
                     const targetAdjust = getGenomicParam(currentGenome, 'TARGET_ADJUST_PERCENT', sym);
-                    tokenBaselines[sym] += retainedSurplusUSD; // Geometric Growth: structurally raise baseline
-                    tokenBaselines[sym] *= (1 + targetAdjust); // Additional Ratchet Tension, if any
+                    if (this.mode !== 'SHADOW') {
+                      tokenBaselines[sym] += retainedSurplusUSD; // Geometric Growth: structurally raise baseline
+                      tokenBaselines[sym] *= (1 + targetAdjust); // Additional Ratchet Tension, if any
+                    }
 
                     lastActionTimestamps[sym] = Date.now();
 
@@ -1107,7 +1109,9 @@ class TradingEngine {
                     if (rebalanceState[cand.Symbol]) delete rebalanceState[cand.Symbol];
 
                     // 2. Raise Baseline (The "Little Less" Logic)
-                    tokenBaselines[cand.Symbol] += baselineIncrease;
+                    if (this.mode !== 'SHADOW') {
+                      tokenBaselines[cand.Symbol] += baselineIncrease;
+                    }
 
                     if (this.mode === 'LIVE') console.log(`🌱 [GROWTH] Reinvested $${cost.toFixed(2)} into ${cand.Symbol}. Baseline increased by $${baselineIncrease.toFixed(2)}.`);
 
@@ -1239,7 +1243,7 @@ class TradingEngine {
                     genomeSlice: { ...currentGenome }
                   });
                 }
-                if (true) {
+                if (this.mode !== 'SHADOW') {
                   const targetAdjust = getGenomicParam(currentGenome, 'TARGET_ADJUST_PERCENT', sym);
                   tokenBaselines[sym] *= (1 - targetAdjust);
                 }
@@ -1297,7 +1301,7 @@ class TradingEngine {
                     genomeSlice: { ...currentGenome }
                   });
                 }
-                if (true) {
+                if (this.mode !== 'SHADOW') {
                   const targetAdjust = getGenomicParam(currentGenome, 'TARGET_ADJUST_PERCENT', sym);
                   tokenBaselines[sym] *= (1 - targetAdjust);
                 }
