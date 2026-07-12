@@ -105,6 +105,10 @@ EXPECTED_PAIRS_SCHEMA = [
     ("keep", "BOOLEAN"),
 ]
 
+# Allowlist for safe column names and types used in ALTER TABLE statements
+ALLOWED_COL_NAMES = {name for name, _ in EXPECTED_PAIRS_SCHEMA}
+ALLOWED_COL_TYPES = {type_ for _, type_ in EXPECTED_PAIRS_SCHEMA}
+
 
 def ensure_pairs_schema(conn) -> None:
     """Ensure the DuckDB `pairs` table can hold the full Binance schema.
@@ -116,6 +120,8 @@ def ensure_pairs_schema(conn) -> None:
     existing_cols = {row[1] for row in conn.execute("PRAGMA table_info('pairs')").fetchall()}
     for col_name, col_type in EXPECTED_PAIRS_SCHEMA:
         if col_name not in existing_cols:
+            if col_name not in ALLOWED_COL_NAMES or col_type not in ALLOWED_COL_TYPES:
+                raise ValueError(f"Unexpected column or type: {col_name} {col_type}")
             conn.execute(f"ALTER TABLE pairs ADD COLUMN {col_name} {col_type}")
 
 
@@ -286,6 +292,8 @@ def write_pairs_to_db(db_path: str, exchange: str, parsed_pairs: List[Tuple[str,
                 pool.execute("CREATE TABLE IF NOT EXISTS pairs (exchange VARCHAR)")
                 for col_name, col_type in EXPECTED_PAIRS_SCHEMA[1:]:
                     try:
+                        if col_name not in ALLOWED_COL_NAMES or col_type not in ALLOWED_COL_TYPES:
+                            continue
                         pool.execute(f"ALTER TABLE pairs ADD COLUMN IF NOT EXISTS {col_name} {col_type}")
                     except Exception:
                         pass
