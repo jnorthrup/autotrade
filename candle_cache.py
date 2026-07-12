@@ -335,6 +335,15 @@ class CandleCache:
         cutoff_ts = pd.Timestamp.now() - pd.Timedelta(days=3 * 365)
         cutoff_ms = int(cutoff_ts.timestamp() * 1000)
 
+        # Batch check existing bars to avoid per-iteration connection overhead
+        counts = {}
+        with duckdb.connect(self.db_path, read_only=True) as conn:
+            res = conn.execute(
+                "SELECT product_id, COUNT(*) FROM candles WHERE granularity=? AND timestamp >= ? GROUP BY product_id",
+                [granularity, cutoff_ts]
+            ).fetchall()
+            counts = {r[0]: r[1] for r in res}
+
         for product_id in pairs:
             base, quote = product_id.split("-", 1)
             binance_quote = "USDT" if quote == "USD" else quote
@@ -342,13 +351,9 @@ class CandleCache:
                 continue  # e.g. USDT-USDT — skip
 
             # Skip if DuckDB already has >1000 bars in the 3-year window
-            with duckdb.connect(self.db_path, read_only=True) as conn:
-                row = conn.execute(
-                    "SELECT COUNT(*) FROM candles WHERE product_id=? AND granularity=? AND timestamp >= ?",
-                    [product_id, granularity, cutoff_ts]
-                ).fetchone()
-            if row and row[0] > 1000:
-                print(f"[Binance] {product_id}: already in DuckDB ({row[0]:,} bars), skipping")
+            existing_count = counts.get(product_id, 0)
+            if existing_count > 1000:
+                print(f"[Binance] {product_id}: already in DuckDB ({existing_count:,} bars), skipping")
                 imported.append(product_id)
                 continue
 
