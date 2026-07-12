@@ -198,8 +198,8 @@ class CandleIngestor:
         
         return total
     
-    def query(self, sql):
-        return self.db.execute(sql).df()
+    def query(self, sql, params=None):
+        return self.db.execute(sql, params or []).df()
     
     def close(self):
         self.db.close()

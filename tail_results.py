@@ -8,15 +8,15 @@ def tail_results(limit=10):
     try:
         # Use read_only to avoid lock contention with the active training loop
         with duckdb.connect('candles.duckdb', read_only=True) as conn:
-            df = conn.execute(f'''
+            df = conn.execute('''
                 SELECT 
                     timestamp, 
                     ROUND(val_bpb, 6) as val_bpb, 
                     params 
                 FROM experiments 
                 ORDER BY val_bpb ASC 
-                LIMIT {limit}
-            ''').df()
+                LIMIT ?
+            ''', [limit]).df()
             
             if df.empty:
                 print("No experiments committed yet. Wait for the first epoch to finish.")
