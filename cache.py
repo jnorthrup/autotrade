@@ -517,13 +517,10 @@ class CandleCache:
             "CREATE INDEX IF NOT EXISTS idx_candles_exchange_prod_gran ON candles(exchange, product_id, granularity)",
         ]
         if _use_pool(self.db_path):
-            p = _pool()
-            for s in stmts:
-                p.execute(s)
+            _pool().execute("; ".join(stmts))
         else:
             with duckdb.connect(self.db_path) as conn:
-                for s in stmts:
-                    conn.execute(s)
+                conn.execute("; ".join(stmts))
 
     def bootstrap_database(
         self,
