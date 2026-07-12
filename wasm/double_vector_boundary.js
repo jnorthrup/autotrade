@@ -600,4 +600,9 @@ module.exports = Object.freeze({
   createArena,
   DoubleVectorKernel,
   createThinAdapter,
+  asPositiveInteger,
+  asNonNegativeInteger,
+  asSeriesId,
+  asFiniteNumber,
+  asFloat64Array,
 });
