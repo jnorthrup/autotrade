@@ -4,6 +4,7 @@ import com.xtrade.ExchangeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.security.SecureRandom;
 import java.util.*;
 
 /**
@@ -22,7 +23,7 @@ public class RealtimeDataSource implements IDataSource {
     private final long pollIntervalMs;
 
     private int tickIdx;
-    private final Random fallbackRng = new Random(99);
+    private final Random fallbackRng = new SecureRandom();
     private final Map<String, Double> fallbackPrices;
 
     /**

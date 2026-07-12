@@ -11,9 +11,9 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.security.SecureRandom;
 import java.util.Map;
 import java.util.Properties;
-import java.util.Random;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -60,7 +60,7 @@ public class Main {
 
     /** Simulated prices for demo mode. */
     private final Map<TradingPair, Double> simulatedPrices = new EnumMap<>(TradingPair.class);
-    private final Random random = new Random(42);
+    private final SecureRandom random = new SecureRandom();
 
     /** Running flag. */
     private final AtomicBoolean running = new AtomicBoolean(false);
