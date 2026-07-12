@@ -18,8 +18,6 @@ Acceptance criteria:
     - Documents any discrepancies >0.5% with root cause
 """
 
-from __future__ import annotations
-
 import argparse
 import csv
 import json
@@ -27,7 +25,6 @@ import os
 import subprocess
 import sys
 import tempfile
-from collections import OrderedDict
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -37,7 +34,6 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PROJECT_ROOT)
 
 from showdown.runner import ShowdownRunner, ReplayDataSource
-from showdown.agent import Agent, build_indicator_vec
 from showdown.indicators import IndicatorComputer
 from codec_models.base_codec import ExpertFactory
 
@@ -272,11 +268,6 @@ def compare_agent_results(
     for name, data in java_agents.items():
         cid = data.get("codec_id", 0)
         java_name_to_id[name] = cid
-
-    # Build id->py_name mapping
-    py_id_to_name = {}
-    if id_to_name:
-        py_id_to_name = {v: k for k, v in id_to_name.items()}
 
     # Match by codec_id
     matched = set()
