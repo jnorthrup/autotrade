@@ -631,15 +631,11 @@ class HierarchicalReasoningModel:
     def load(self, path: str = "model_weights.pt"):
         if not Path(path).exists():
             return
-        state = None
         try:
             state = torch.load(path, weights_only=True, map_location=self._device)
-        except Exception:
-            try:
-                state = torch.load(path, weights_only=False, map_location=self._device)
-            except Exception as exc:
-                print(f"Skipping checkpoint load for {path}: unsupported legacy format ({exc})")
-                return
+        except Exception as exc:
+            print(f"Skipping checkpoint load for {path}: insecure or unsupported format ({exc})")
+            return
         if not isinstance(state, dict) or 'model' not in state:
             print(f"Skipping checkpoint load for {path}: unsupported checkpoint payload")
             return
