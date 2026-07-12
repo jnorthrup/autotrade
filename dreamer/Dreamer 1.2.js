@@ -3250,31 +3250,39 @@ class ScientificOptimizer {
 }
 
 
+/**
+ * Initializes and runs the ScientificOptimizer as a simulator worker.
+ * Replaces the previous global.testWorker hack with a proper DI-friendly initialization.
+ * @returns {ScientificOptimizer} The instantiated worker
+ */
+function initializeSimulator() {
+  console.log("🦾 Background Simulator Worker Starting...");
+  const worker = new ScientificOptimizer();
+
+  // --- IPC Listener for Shadow Feedback ---
+  process.on('message', (msg) => {
+    if (msg.type === 'FEEDBACK') {
+      worker.handleFeedback(msg);
+    } else if (msg.type === 'OPTIMIZE_ORDER') {
+      worker.prioritize(msg.symbol, msg.baseGenome);
+    }
+  });
+
+  worker.run().catch(err => {
+    console.error("💥 Simulator Worker Crashed:", err);
+    // Only exit if this is the main module being run directly
+    if (process.argv[1] === fileURLToPath(import.meta.url)) {
+      process.exit(1);
+    }
+  });
+
+  return worker;
+}
+
 // --- Entry Point ---
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--simulation')) {
-    console.log("🦾 Background Simulator Worker Starting...");
-    // Worker Logic Would Go Here... but for now we are just the Master.
-    // Wait, we defined the SimulatorWorker Class inside but we didn't hook it up to run!
-    // The user asked for "Self Contained". The SimulatorWorker class IS inside.
-    // We need to instantiate it if --simulation is present.
-    const worker = new ScientificOptimizer();
-    // Export helper for external testing if attached (dirty hack for test script)
-    if (global.TEST_MODE) global.testWorker = worker;
-
-    // --- IPC Listener for Shadow Feedback ---
-    process.on('message', (msg) => {
-      if (msg.type === 'FEEDBACK') {
-        worker.handleFeedback(msg);
-      } else if (msg.type === 'OPTIMIZE_ORDER') {
-        worker.prioritize(msg.symbol, msg.baseGenome);
-      }
-    });
-
-    worker.run().catch(err => {
-      console.error("💥 Simulator Worker Crashed:", err);
-      process.exit(1);
-    });
+    initializeSimulator();
   } else {
     // Master Process
     mainLoop().catch((err) => {
@@ -3283,7 +3291,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     });
   }
 }
-export { TradingEngine, RobinhoodAPI, defaultGenome, ScientificOptimizer };
+export { TradingEngine, RobinhoodAPI, defaultGenome, ScientificOptimizer, initializeSimulator };
 
 
 // ==================== Change Log ====================
